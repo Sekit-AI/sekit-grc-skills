@@ -66,8 +66,8 @@ Before any client-scoped tool call, orient yourself. Skipping this is the most c
    (`owner`/`member`), and your firm (`organization`). A caller without an organization
    never reaches this tool (the server answers 401 first), so `organization` is always set
    here.
-2. **`list_clients`** — the clients this person can reach. An organization administrator can
-   limit a member or an agent to chosen clients, so this may not be every client of the firm:
+2. **`list_clients`** — the clients this person can reach. An organization administrator
+   (`role_in_org: owner`) can limit a member or an agent to chosen clients, so this may not be every client of the firm:
    say "the clients you can reach", never "all your firm's clients". **Each row's `id` is the
    `client_organization_id`** that every client-scoped tool takes as its first argument. Pass
    `archived=true` to list only soft-deleted clients.
@@ -77,9 +77,11 @@ takes `client_organization_id`; only the global reference reads (frameworks, con
 crosswalk) do not. **Never guess it** — resolve it from `list_clients` (match on the client name the user gave
 you, and confirm if ambiguous). If no client matches — e.g. you're onboarding a new one —
 create it with `create_client` (only `name` is required) and use the `id` it returns. Before
-that, tell the user the client may exist without being visible to them, so you do not create a
-duplicate. If `create_client` is refused because this person only has access to some clients, do
-not retry: tell them to ask an organization administrator to create it or to give them access.
+that, check `list_clients` with `archived=true`, so you do not duplicate an archived client. If
+`create_client` is refused because this person only has access to some clients, do not retry: the
+client may already exist where they cannot see it. Tell them to ask an organization administrator
+to create it if needed **and** give them access to it, because a new client is not visible to a
+limited person until someone gives them access.
 
 ## Tool catalog (by domain)
 
