@@ -103,9 +103,10 @@ Drafting rules:
    `title` like "Registro de Actividades de Tratamiento — <Cliente> — <YYYY-MM>",
    `classification="confidential"` (**`handling` is then required**), `owner_name`, and the
    client's `document_id_string`, e.g. `RAT-001` (**ask** if you don't have their scheme).
-   It goes to the policies and procedures folder unless you pass a `folder_id`.
+   It goes to the policies and procedures folder unless you pass a `folder_id`; if that folder was
+   removed it stays unfiled, and a new version stays where its document is.
    If the client already sent their ROPA as a loose file in «Documentos» (`search_documents`
-   finds it by its text), convert that file
+   finds it by its text; the match must be a `client_file` that is not archived), convert that file
    instead of uploading again: `create_artifact_from_upload` with `client_file_id=<id>` in
    place of `signed_id` (never both); the file moves into the new document.
 3. Link it where the gap lives: `create_evidence(kind="artifact", artifact_id=<id>,
