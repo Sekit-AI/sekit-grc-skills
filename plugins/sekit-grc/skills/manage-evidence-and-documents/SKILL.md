@@ -75,15 +75,18 @@ them. Folders have one level of subfolders. A document in no folder is in «Sin 
   `document_count`) and `unfiled` (how many are in «Sin clasificar»).
 - `list_client_files` and `list_artifacts` say which folder each row is in (`folder_id`,
   `folder_name`). Pass `folder_id=<id>` for one folder only, or `folder_id=null` for what is in
-  «Sin clasificar».
+  «Sin clasificar». Those lists have what can be moved: loose files, and one row per governed
+  document, without superseded versions.
 - `move_documents(client_organization_id, items)` takes up to 500
   `{kind: "client_file" | "artifact", id, folder_id}` in one call. What can move does; `failed`
-  names the rest and why. A governed document moves with all its versions and its file, so move
+  names the rest and why. Name each document once: one document with two folders refuses the
+  whole call. A governed document moves with all its versions and its file, so move
   the artifact, never the file it owns (`owned_by_document`).
 - `create_document_folder(client_organization_id, name, parent_id?)`,
   `update_document_folder(..., folder_id, name)` renames, `archive_document_folder(..., folder_id)`
   removes a folder and its subfolders: **no document is deleted**, theirs go to «Sin
-  clasificar», and `restore_document_folder` brings the folder back with them.
+  clasificar». `restore_document_folder` brings the folder back with the ones nobody has moved
+  since; keep the id the removal returned, because the list has live folders only.
 
 **When someone asks you to organize a client's documents:**
 
@@ -107,7 +110,9 @@ tool list, and until then upload and list documents without `folder_id`.
 `search_documents(client_organization_id, query)` looks in the names and the text of all the
 client's documents, files and governed ones. It returns each document with its folder and the
 `passage` where the words are. It finds words, ignoring accents and case, not meanings: try the
-words the document would use, and another term if nothing comes back. Use it before opening files
+words the document would use, and another term if nothing comes back. Matches include archived
+documents (`archived: true`) and old versions of governed ones: check `status` and
+`document_version` with `get_artifact` before quoting one as current. Use it before opening files
 one by one, and name the document when you answer.
 
 ### Uploading bytes — the two-step presigned flow
@@ -180,7 +185,8 @@ Fields:
   version's id. `assessment_id` / `supersedes_id` must belong to the same client. Never
   overwrite an approved version in place.
 - `folder_id` (optional) — a folder from `list_document_folders`. Without it a new document goes
-  to the policies and procedures folder, and a new version stays in its document's folder.
+  to the policies and procedures folder («Sin clasificar» if that folder was removed). Omit it
+  with `supersedes_id`: a new version goes where its document is, and another folder is refused.
 - `status`, `approver_name`, `effective_date`, `approved_at` are **server-controlled** — never
   set them here; they transition via approve/revert.
 

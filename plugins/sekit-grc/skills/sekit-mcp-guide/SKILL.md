@@ -473,7 +473,7 @@ returned object, check the tool's argument list before retrying.
 
 Nothing is hard-deleted. "Delete" = **archive** (`archive_*`), which hides the row from default
 lists; **`restore_*`** brings it back. Any member may archive and restore risks, control
-evaluations, gap analyses, evidence, artifacts, client files, assets, asset links, contacts,
+evaluations, gap analyses, evidence, artifacts, client files, document folders, assets, asset links, contacts,
 and custom controls and frameworks. Only
 `list_clients` offers `archived=true`; the other listers return kept rows only, so an archived
 risk or asset is invisible until restored. Prefer archive over treating data as
