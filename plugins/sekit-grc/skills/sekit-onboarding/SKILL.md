@@ -73,7 +73,8 @@ Use this when the user wants to inspect or change real Sekit data.
    Never guess a `client_organization_id`.
 6. If the intended client exists, confirm the match when names are ambiguous. If it does not
    exist, offer to create it; call `create_client` only after the user clearly agrees. If it is
-   refused, an organization administrator has to create it or give this person access.
+   refused, do not retry: an organization administrator has to create it if needed and give
+   this person access to it.
 7. Route into the specialist skill for the chosen workflow.
 
 For a readiness check, report only what matters: authenticated identity, organization, visible
