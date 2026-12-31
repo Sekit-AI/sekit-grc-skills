@@ -69,9 +69,11 @@ Use this when the user wants to inspect or change real Sekit data.
    (`/app/activate`, or ask their firm's owner), then retry.
 4. Call `whoami` to confirm identity, role, and firm (`organization` is always set for an
    authenticated consultant).
-5. Call `list_clients`. Never guess a `client_organization_id`.
+5. Call `list_clients`: the clients this person can reach, which may not be all of the firm's.
+   Never guess a `client_organization_id`.
 6. If the intended client exists, confirm the match when names are ambiguous. If it does not
-   exist, offer to create it; call `create_client` only after the user clearly agrees.
+   exist, offer to create it; call `create_client` only after the user clearly agrees. If it is
+   refused, an organization administrator has to create it or give this person access.
 7. Route into the specialist skill for the chosen workflow.
 
 For a readiness check, report only what matters: authenticated identity, organization, visible
