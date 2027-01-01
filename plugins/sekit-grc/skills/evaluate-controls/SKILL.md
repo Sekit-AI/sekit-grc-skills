@@ -132,8 +132,7 @@ beside the summary they are editing. A person's import stores no `reasoning`.
 
 `confidence` (`high`/`medium`/`low`), `recommended_remediation`, `estimated_effort`
 (`low`/`medium`/`high`), `current_tier` / `target_tier` (0–4), `owner_type`
-(`consultant`/`client_internal`/`external_specialist`), `impact_type`, `gdpr_articles`,
-`last_reviewed_at`.
+(`consultant`/`client_internal`/`external_specialist`), `impact_type`, `last_reviewed_at`.
 
 `nist_function` and `assessment_id` were **retired** from control evaluations. The NIST function
 is derived from the catalog control, and every evaluation belongs to a gap analysis rather than an
