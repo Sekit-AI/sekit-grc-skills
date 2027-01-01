@@ -66,7 +66,9 @@ Before any client-scoped tool call, orient yourself. Skipping this is the most c
    (`owner`/`member`), and your firm (`organization`). A caller without an organization
    never reaches this tool (the server answers 401 first), so `organization` is always set
    here.
-2. **`list_clients`** — the client organizations in your firm. **Each row's `id` is the
+2. **`list_clients`** — the clients this person can reach. An organization administrator
+   (`role_in_org: owner`) can limit a member or an agent to chosen clients, so this may not be every client of the firm:
+   say "the clients you can reach", never "all your firm's clients". **Each row's `id` is the
    `client_organization_id`** that every client-scoped tool takes as its first argument. Pass
    `archived=true` to list only soft-deleted clients.
 
@@ -74,7 +76,12 @@ Every risk / control / gap / evidence / artifact / wiki / Solicitud / report / a
 takes `client_organization_id`; only the global reference reads (frameworks, controls, the
 crosswalk) do not. **Never guess it** — resolve it from `list_clients` (match on the client name the user gave
 you, and confirm if ambiguous). If no client matches — e.g. you're onboarding a new one —
-create it with `create_client` (only `name` is required) and use the `id` it returns.
+create it with `create_client` (only `name` is required) and use the `id` it returns. Before
+that, check `list_clients` with `archived=true`, so you do not duplicate an archived client. If
+`create_client` is refused because this person only has access to some clients, do not retry: the
+client may already exist where they cannot see it. Tell them to ask an organization administrator
+to create it if needed **and** give them access to it, because a new client is not visible to a
+limited person until someone gives them access.
 
 ## Tool catalog (by domain)
 
@@ -88,8 +95,8 @@ the connector.
 
 | Domain | Tools |
 |---|---|
-| **Self / firm** | `whoami`, `get_organization`, `list_team_members`, `list_pending_invitations` |
-| **Clients** | `list_clients`, `get_client`, `create_client` (onboard a new client — only `name` is required), `update_client` |
+| **Self / firm** | `whoami`, `get_organization`, `list_team_members`, `list_pending_invitations`. When rows carry `company_scope`, `all` means the member reaches every client of the firm and `chosen` only the ones in `companies`. `companies: null` with `chosen` means you may not see which, not that there are none; never guess them |
+| **Clients** | `list_clients`, `get_client`, `create_client` (onboard a new client — only `name` is required; refused for a person limited to chosen clients), `update_client` |
 | **Company access** (read-only, company administrators only) | `list_company_access` — everyone who reaches a company: people and agents with a direct grant, and the members of organizations with access, each with role (`company_admin`\|`member`) and source (`direct`\|`organization`) |
 | **Risks** | `list_risks`, `get_risk`, `create_risk`, `update_risk`, `approve_risk`, `unapprove_risk`, `archive_risk`, `restore_risk`; version history `list_risk_versions`, `get_risk_version`; per-action remediation tracking `list_risk_actions`, `create_risk_action`, `update_risk_action`, `delete_risk_action`; treatment links to the company's own controls `link_risk_company_control`, `unlink_risk_company_control` (write). `get_risk` / `list_risks` carry `treatment_controls` (the kept company controls treating the risk, each with its live `implementation_status`) and `residual_warning` (residual below inherent with no treatment control implemented: an alert, never a block). The acceptance record of an accepted risk, when the connector lists its tools: `list_risk_approver_options` (read), `record_risk_acceptance` and `accept_risk` (write; `accept_risk` only for the named approver signed in as themselves, never an agent), the `accepted_by_asset_id` / `accepted_by_user_id` / `acceptance_expires_at` write fields on `create_risk` / `update_risk`, and `acceptance_status` (`complete` \| `pending` \| `expired` \| `legacy` \| `none`) with the approver fields on reads. Never call a pending or expired acceptance approved → see **analyze-risks** |
 | **Company controls** | `list_company_controls`, `get_company_control` (carries `treated_risks`: the kept risks this control treats, plus its tests, latest results and `health`), `create_company_control`, `update_company_control`, `archive_company_control`, `restore_company_control`; links to the controls it covers `link_company_control`, `unlink_company_control`; version history `list_company_control_versions`, `get_company_control_version`; tests `create_company_control_test`, `update_company_control_test`, `archive_company_control_test`, `restore_company_control_test`, and results `record_company_control_test_result` → see **manage-company-controls** and **test-company-controls** |
