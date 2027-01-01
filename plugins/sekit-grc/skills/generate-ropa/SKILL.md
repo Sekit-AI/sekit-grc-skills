@@ -7,7 +7,7 @@ description: "Draft and deliver a GDPR Art. 30 Record of Processing Activities (
 
 The ROPA is the written record of a client's processing activities — the backbone of GDPR
 accountability and the artifact a supervisory authority asks for first. Sekit models it as a
-governed document in «Políticas y procedimientos»: **artifact `kind="record"` with
+governed document in «Documentos»: **artifact `kind="record"` with
 `subtype="ropa"`** (or `RAT`), linked as evidence on the GDPR framework's
 **30.1** (controller record) / **30.2** (processor record) controls. Read **sekit-mcp-guide**
 first; the upload/approval mechanics live in **manage-evidence-and-documents**.
@@ -103,7 +103,10 @@ Drafting rules:
    `title` like "Registro de Actividades de Tratamiento — <Cliente> — <YYYY-MM>",
    `classification="confidential"` (**`handling` is then required**), `owner_name`, and the
    client's `document_id_string`, e.g. `RAT-001` (**ask** if you don't have their scheme).
-   If the client already sent their ROPA as a loose file in «Archivos», convert that file
+   It goes to the policies and procedures folder unless you pass a `folder_id`; if that folder was
+   removed it stays unfiled, and a new version stays where its document is.
+   If the client already sent their ROPA as a loose file in «Documentos» (`search_documents`
+   finds it by its text; the match must be a `client_file` that is not archived), convert that file
    instead of uploading again: `create_artifact_from_upload` with `client_file_id=<id>` in
    place of `signed_id` (never both); the file moves into the new document.
 3. Link it where the gap lives: `create_evidence(kind="artifact", artifact_id=<id>,
