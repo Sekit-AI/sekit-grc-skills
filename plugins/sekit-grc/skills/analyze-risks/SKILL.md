@@ -108,11 +108,14 @@ Useful **optional** fields:
   per-action tools in step 6. There is still no `timeline` field (retired in SK-348 fase
   B): an action's schedule is its `phase` + `target_date` on the tracked row, written with
   `update_risk_action`.
+- `validates_when` (inside an action; «Criterio de cierre» in the console) is what must hold
+  to call the action done: one sentence, a result someone else can check, never the action
+  repeated. Good: "100% of accounts with customer access use a second factor". Bad: "Second
+  factor enabled". Leave it out when there is no clear criterion.
 - `related_controls` (control codes/refs), `applicable_regulations`,
   `compensating_controls`, `consequence`. There is no `primary_framework` field and no
   `nist_function` field: a risk's framework and its categorisation both travel on its
-  linked controls (`control_links`) — the server derives `derived_domains` from them —
-  never as standalone attributes. A treatment link is not a `control_links` entry: catalog
+  linked controls (`control_links`), never as standalone attributes. A treatment link is not a `control_links` entry: catalog
   `control_links` name the requirements the risk relates to, while a treatment link names the
   company's own control that treats it (step 5).
 - `report_visibility` — string list of audience tiers; the contract enum is
